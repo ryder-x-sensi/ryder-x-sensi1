@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RYDER X SENSI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #090910;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    text-align: center;
+    padding: 45px 15px;
+    background: linear-gradient(135deg,#380912,#10101b);
+}
+
+header h1 {
+    color: #ff3434;
+    font-size: 38px;
+}
+
+header p { color: #ccc; }
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 20px;
+}
+
+.panel {
+    background: #191923;
+    border: 1px solid #393945;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+h2 { color: #ff4545; }
+
+label {
+    display: block;
+    margin: 16px 0 8px;
+}
+
+select {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    background: #090910;
+    color: white;
+    border: 1px solid #555;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    border: 0;
+    border-radius: 8px;
+    background: #e83240;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 12px;
+}
+
+.item {
+    background: #0c0c14;
+    padding: 18px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.item strong {
+    display: block;
+    font-size: 27px;
+    color: #ff4545;
+    margin-top: 8px;
+}
+
+.note {
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    color: #888;
+    padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>RYDER X SENSI</h1>
+    <p>UNIVERSAL FREE FIRE SENSITIVITY GENERATOR</p>
+    <p>Find a starting sensitivity for your device.</p>
+</header>
+
+<div class="container">
+
+<div class="panel">
+    <h2>Generate Your Sensitivity</h2>
+
+    <form method="POST">
+
+        <label>Phone Brand</label>
+        <select name="brand" id="brand">
+        {% for name in devices %}
+            <option value="{{ name }}"
+            {% if brand == name %}selected{% endif %}>
+                {{ name }}
+            </option>
+        {% endfor %}
+        </select>
+
+        <label>Phone Model</label>
+        <select name="model" id="model">
+        {% for phone in devices[brand] %}
+            <option value="{{ phone }}"
+            {% if model == phone %}selected{% endif %}>
+                {{ phone }}
+            </option>
+        {% endfor %}
+        </select>
+
+        <label>Game</label>
+        <select name="game">
+            <option value="Free Fire">Free Fire</option>
+            <option value="Free Fire MAX">Free Fire MAX</option>
+        </select>
+
+        <label>Sensitivity Style</label>
+        <select name="style">
+            <option>Balanced</option>
+            <option>Fast Swipe</option>
+            <option>Steady Aim</option>
+            <option>Low Sensitivity</option>
+        </select>
+
+        <label>Sensitivity Scale</label>
+        <select name="scale">
+            <option value="200">0 - 200</option>
+            <option value="100">0 - 100</option>
+        </select>
+
+        <button type="submit">GENERATE MY SENSI</button>
+
+    </form>
+</div>
+
+{% if result %}
+<div class="panel">
+    <h2>Your Generated Settings</h2>
+
+    <p>{{ brand }} {{ model }} | {{ game }}</p>
+
+    <div class="results">
+    {% for name, value in result.items() %}
+        <div class="item">
+            {{ name }}
+            <strong>{{ value }}</strong>
+        </div>
+    {% endfor %}
+    </div>
+
+    <button onclick="copySettings()">COPY SETTINGS</button>
+
+    <p class="note">
+        These are general starting suggestions, not tested
+        calibrations for every device. Adjust them in Training
+        Mode. This tool does not modify the game.
+    </p>
+</div>
+{% endif %}
+
+<div class="panel">
+    <h2>About RYDER X SENSI</h2>
+    <p>
+        Generate Free Fire sensitivity suggestions for
+        TECNO, Infinix, Samsung, iPhone, Xiaomi and more.
+    </p>
+</div>
+
+</div>
+
+<footer>
+    RYDER X SENSI © 2026
+    <br>Independent fan-made settings tool.
+</footer>
+
+{% if result %}
+<script>
+function copySettings() {
+    const settings = {{ result|tojson }};
+    const text = Object.entries(settings)
+        .map(([name,value]) => name + ": " + value)
+        .join("\n");
+
+    navigator.clipboard.writeText(text)
+        .then(() => alert("Settings copied!"))
+        .catch(() => alert(text));
+}
+</script>
+{% endif %}
+
+<script>
+const devices = {{ devices|tojson }};
+const brand = document.getElementById("brand");
+const model = document.getElementById("model");
+
+brand.addEventListener("change", function() {
+    model.innerHTML = "";
+
+    devices[this.value].forEach(function(phone) {
+        const option = document.createElement("option");
+        option.value = phone;
+        option.textContent = phone;
+        model.appendChild(option);
+    });
+});
+</script>
+
+</body>
+</html>
